@@ -95,6 +95,8 @@ button { cursor: pointer; }
 .btn.small { min-height: 34px; padding: 4px 14px; font-size: 14px; }
 .top .lang { margin-inline-start: auto; align-self: flex-start; }
 .paste-hint { flex: 1 1 100%; margin: 0; font-size: 14px; }
+.paste-msg { flex: 1 1 100%; margin: 0; font-size: 14px; font-weight: 500; color: var(--danger); }
+.paste-detail { flex: 1 1 100%; }
 .paste-box {
   flex: 1 1 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1.5px dashed var(--accent);
   border-radius: 8px; background: var(--surface); font-size: 14.5px;
@@ -322,8 +324,10 @@ html[dir="rtl"] .stat strong.num { text-align: right; }
       <button class="btn" id="pick-btn" type="button" data-lock data-i18n="pick"></button>
       <button class="btn ghost" id="paste-btn" type="button" data-lock data-i18n="paste"></button>
       <span data-i18n="drop_hint"></span>
-      <p class="paste-hint" id="paste-hint" role="status" hidden></p>
+      <p class="paste-hint" id="paste-hint" hidden></p>
       <input class="paste-box" id="paste-box" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="paste_ph" data-i18n-aria="paste_ph" hidden>
+      <p class="paste-msg" id="paste-msg" role="status" aria-live="polite" hidden></p>
+      <p class="link-detail paste-detail" id="paste-detail" dir="ltr" hidden></p>
       <input id="file-input" type="file" multiple hidden
         accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.wma,.mp4,.m4v,.mov,.webm,.mkv,.avi,.3gp">
     </div>
@@ -2025,6 +2029,7 @@ if (typeof module !== 'undefined') module.exports = Analysis;
       paste_hint_touch: 'The browser did not hand over the copied file. Press and hold the box below, then tap Paste.',
       paste_hint_keys: 'The browser did not hand over the copied file. Click the box below and press Ctrl+V.',
       paste_none: 'Nothing usable on the clipboard. Copy an audio or video file first.',
+      paste_ref: 'The clipboard only points to the file and does not carry it, so the page cannot read it. Save it to Files first, then use Choose files.',
       paste_link: 'That is a link. Links work on the computer only, when the program is opened from Start Pitch-Speed.bat.',
       link_label: 'Or fetch a song by link', link_ph: 'Paste a YouTube or SoundCloud link', link_go: 'Fetch song', cancel: 'Cancel',
       link_hint: 'Links work on the computer only, when the program is opened from Start Pitch-Speed.bat.',
@@ -2087,6 +2092,7 @@ if (typeof module !== 'undefined') module.exports = Analysis;
       paste_hint_touch: 'المتصفح ما سلّمش الملف المنسوخ. دوس مطوّل على الخانة اللي تحت واختار Paste.',
       paste_hint_keys: 'المتصفح ما سلّمش الملف المنسوخ. دوس على الخانة اللي تحت واضغط Ctrl+V.',
       paste_none: 'مفيش حاجة تنفع في الحافظة. انسخ ملف صوت أو فيديو الأول.',
+      paste_ref: 'الحافظة فيها إشارة للملف بس مش الملف نفسه، فالصفحة مش قادرة تقراه. احفظه في Files الأول وبعدين استخدم «اختار ملفات».',
       paste_link: 'ده لينك. اللينكات بتشتغل على الكمبيوتر بس، لما تفتح البرنامج من ملف Start Pitch-Speed.bat.',
       link_label: 'أو هات أغنية بلينك', link_ph: 'الصق لينك YouTube أو SoundCloud', link_go: 'هات الأغنية', cancel: 'إلغاء',
       link_hint: 'خانة اللينك بتشتغل على الكمبيوتر بس، لما تفتح البرنامج من ملف Start Pitch-Speed.bat.',
@@ -2702,13 +2708,13 @@ if (typeof module !== 'undefined') module.exports = Analysis;
     S.items.push({ id: nextId++, name: '', sample: true, pcm: makeSample(), duration: 0, status: 'ready' });
     S.items[S.items.length - 1].duration = S.items[S.items.length - 1].pcm.duration;
   }
-  function addFiles(fileList, focusNew) {
+  function addFiles(fileList, focusNew, lenient) {
     if (S.busy) return;
     var files = Array.prototype.slice.call(fileList || []), skipped = 0, firstNew = null;
     files.forEach(function (f) {
-      var ok = /^(audio|video)\//.test(f.type) || MEDIA_EXT.test(f.name);
+      var ok = lenient || /^(audio|video)\//.test(f.type) || MEDIA_EXT.test(f.name);
       if (!ok) { skipped++; return; }
-      var it = { id: nextId++, name: f.name, file: f, video: /^video\//.test(f.type) || VIDEO_EXT.test(f.name), duration: 0, status: 'ready' };
+      var it = { id: nextId++, name: f.name || 'pasted', file: f, video: /^video\//.test(f.type) || VIDEO_EXT.test(f.name), duration: 0, status: 'ready' };
       S.items.push(it); probeDuration(it);
       if (!firstNew) firstNew = it;
     });
@@ -2723,38 +2729,70 @@ if (typeof module !== 'undefined') module.exports = Analysis;
 
   /* ---------- Paste: a copied audio or video file, or a song link ----------
      The Paste button asks the browser for the clipboard directly. Browsers hand files over
-     more readily to a real paste gesture, so when that fails a small box appears to paste into. */
+     more readily to a real paste gesture, so when that fails a small box appears to paste into.
+     Whatever happens is reported right under the button, with a line saying what the clipboard held. */
   var EXT_OF = {
     'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/wav': 'wav',
     'audio/x-wav': 'wav', 'audio/ogg': 'ogg', 'audio/opus': 'opus', 'audio/webm': 'webm', 'audio/flac': 'flac',
     'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm'
   };
   var IS_TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-  function paintPasteHint() { $('paste-hint').textContent = t(IS_TOUCH ? 'paste_hint_touch' : 'paste_hint_keys'); }
+  var lastPaste = null;
+  function pasteSay(fn, detail) {
+    lastPaste = fn || null;
+    $('paste-msg').textContent = fn ? fn() : ''; $('paste-msg').hidden = !fn;
+    $('paste-detail').textContent = detail || ''; $('paste-detail').hidden = !detail;
+  }
+  function paintPasteHint() {
+    $('paste-hint').textContent = t(IS_TOUCH ? 'paste_hint_touch' : 'paste_hint_keys');
+    $('paste-msg').textContent = lastPaste ? lastPaste() : '';
+  }
   function showPasteBox() {
     paintPasteHint();
     $('paste-hint').hidden = false; $('paste-box').hidden = false;
     try { $('paste-box').focus(); } catch (e) {}
   }
   function hidePasteBox() { $('paste-hint').hidden = true; $('paste-box').hidden = true; }
+  function describeClipboard(data) {
+    var parts = [], i;
+    try {
+      parts.push('types: ' + (Array.prototype.slice.call(data.types || []).join(', ') || 'none'));
+      for (i = 0; data.items && i < data.items.length; i++) parts.push('item: ' + data.items[i].kind + ' ' + (data.items[i].type || '?'));
+      for (i = 0; data.files && i < data.files.length; i++) parts.push('file: ' + data.files[i].name + ' ' + (data.files[i].type || '?') + ' ' + data.files[i].size);
+    } catch (e) {}
+    return parts.join(' | ');
+  }
+  function filesFrom(data) {
+    var out = Array.prototype.slice.call(data.files || []), i, f;
+    if (!out.length && data.items) {
+      for (i = 0; i < data.items.length; i++) {
+        if (data.items[i].kind === 'file') { f = data.items[i].getAsFile(); if (f) out.push(f); }
+      }
+    }
+    return out;
+  }
   function takePasted(files, text) {
     files = Array.prototype.slice.call(files || []);
-    if (files.length) { hidePasteBox(); addFiles(files, true); return true; }
+    /* A pasted file is taken whatever it is called; if it is not audio the row will say so. */
+    if (files.length) { hidePasteBox(); pasteSay(null); addFiles(files, true, true); return true; }
     text = String(text || '').trim();
     if (text && !/\s/.test(text) && /^(https?:\/\/)?[\w-]+(\.[\w-]+)+\/\S*$/i.test(text)) {
       hidePasteBox();
-      if (link.on && link.tool && !link.job) { $('link-url').value = text; linkStart(); }
-      else say(function () { return t('paste_link'); });
+      if (link.on && link.tool && !link.job) { pasteSay(null); $('link-url').value = text; linkStart(); }
+      else pasteSay(function () { return t('paste_link'); });
       return true;
     }
     return false;
   }
   function pasteClick() {
     if (S.busy) return;
+    pasteSay(null);
     if (!(navigator.clipboard && navigator.clipboard.read)) return showPasteBox();
+    var seen = [];
     navigator.clipboard.read().then(function (items) {
       var jobs = [], text = null;
       items.forEach(function (item) {
+        seen.push(item.types.join(', '));
         var media = item.types.filter(function (type) { return /^(audio|video)\//.test(type); })[0];
         if (media) {
           jobs.push(item.getType(media).then(function (blob) {
@@ -2766,17 +2804,22 @@ if (typeof module !== 'undefined') module.exports = Analysis;
       });
       return Promise.all([Promise.all(jobs), text]);
     }).then(function (found) {
-      if (!takePasted(found[0], found[1])) showPasteBox();
-    }, function () { showPasteBox(); });
+      if (!takePasted(found[0], found[1])) { showPasteBox(); pasteSay(null, 'button: ' + (seen.join(' | ') || 'empty')); }
+    }, function (err) { showPasteBox(); pasteSay(null, 'button: ' + (err && err.name || 'refused')); });
   }
   function onPaste(e) {
     var data = e.clipboardData;
     if (!data || S.busy) return;
-    if (data.files && data.files.length) { e.preventDefault(); takePasted(data.files); return; }
+    var files = filesFrom(data), detail = describeClipboard(data);
+    if (files.length) { e.preventDefault(); takePasted(files); return; }
     var typing = e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.id !== 'paste-box';
     if (typing) return;
     e.preventDefault();
-    if (!takePasted(null, data.getData('text/plain'))) say(function () { return t('paste_none'); });
+    var text = data.getData('text/plain') || '', uri = '';
+    try { uri = data.getData('text/uri-list') || ''; } catch (err) {}
+    if (takePasted(null, text)) return;
+    var pointer = /^file:/i.test(text) || /^file:/i.test(uri) || Array.prototype.indexOf.call(data.types || [], 'Files') >= 0;
+    pasteSay(function () { return t(pointer ? 'paste_ref' : 'paste_none'); }, detail);
   }
 
   /* ---------- Song by link: works when the page is opened through its local helper ---------- */
