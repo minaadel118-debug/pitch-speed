@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>طبقة وسرعة</title>
+<title>Pitch &amp; Speed</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='9' fill='%230A6A6E'/%3E%3Cpath d='M15 9v26M29 9v26' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3Crect x='9.5' y='13' width='11' height='7' rx='2' fill='%23fff'/%3E%3Crect x='23.5' y='24' width='11' height='7' rx='2' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;700&display=swap">
@@ -93,6 +93,14 @@ button { cursor: pointer; }
 .btn:disabled { opacity: .5; cursor: not-allowed; filter: none; }
 .btn.ghost { background: transparent; color: var(--accent); }
 .btn.small { min-height: 34px; padding: 4px 14px; font-size: 14px; }
+.top .lang { margin-inline-start: auto; align-self: flex-start; }
+.paste-hint { flex: 1 1 100%; margin: 0; font-size: 14px; }
+.paste-box {
+  flex: 1 1 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1.5px dashed var(--accent);
+  border-radius: 8px; background: var(--surface); font-size: 14.5px;
+}
+.paste-box::placeholder { color: var(--muted); }
+.paste-box:focus-visible { outline-offset: 0; }
 
 /* Song by link */
 .link { display: flex; flex-direction: column; gap: 8px; }
@@ -102,7 +110,7 @@ button { cursor: pointer; }
   border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 14.5px;
 }
 .link-row input::placeholder { color: var(--muted); }
-.link-row input:placeholder-shown { direction: rtl; }
+html[dir="rtl"] .link-row input:placeholder-shown { direction: rtl; }
 .link-row input:focus-visible { outline-offset: 0; border-color: var(--accent); }
 .link-row input:disabled { opacity: .6; cursor: not-allowed; }
 .link-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
@@ -214,7 +222,8 @@ input[type="range"]:disabled { opacity: .5; cursor: not-allowed; }
 .an-stats .wide { grid-column: span 2; }
 .stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .stat strong { font: 700 24px/1.4 var(--font-display); }
-.stat strong.num { font: 500 26px/1.3 var(--font-num); font-variant-numeric: tabular-nums; text-align: end; }
+.stat strong.num { font: 500 26px/1.3 var(--font-num); font-variant-numeric: tabular-nums; }
+html[dir="rtl"] .stat strong.num { text-align: right; }
 .stat small { font: 500 13px var(--font-num); color: var(--muted); }
 .stat .sub { min-height: 0; font-size: 13px; }
 .stat .after { min-height: 0; margin: 0; font-size: 14px; font-weight: 500; color: var(--signal); }
@@ -299,33 +308,37 @@ input[type="range"]:disabled { opacity: .5; cursor: not-allowed; }
       <rect x="23.5" y="24" width="11" height="7" rx="2" fill="currentColor"/>
     </svg>
     <div>
-      <h1>طبقة وسرعة</h1>
-      <p>غيّر طبقة أي أغنية وسرعتها واحفظها MP3. التحويل بيتم على جهازك، ومفيش ملف بيترفع لأي مكان.</p>
+      <h1 data-i18n="app_name"></h1>
+      <p data-i18n="tagline"></p>
     </div>
+    <button class="btn ghost small lang" id="lang-btn" type="button"></button>
   </header>
 
-  <p class="note" id="embed-note" hidden>الحفظ مش بيشتغل جوّه نافذة العرض دي. نزّل الملف على جهازك وافتحه في Chrome أو Edge.</p>
+  <p class="note" id="embed-note" data-i18n="embed_note" hidden></p>
 
   <section class="card files" aria-labelledby="files-h">
-    <h2 class="label" id="files-h">الملفات</h2>
+    <h2 class="label" id="files-h" data-i18n="files"></h2>
     <div class="drop" id="drop">
-      <button class="btn" id="pick-btn" type="button" data-lock>اختار ملفات</button>
-      <span>أو اسحبها هنا. فيديو، WAV أو MP3، وتقدر تحط كذا ملف مرة واحدة.</span>
+      <button class="btn" id="pick-btn" type="button" data-lock data-i18n="pick"></button>
+      <button class="btn ghost" id="paste-btn" type="button" data-lock data-i18n="paste"></button>
+      <span data-i18n="drop_hint"></span>
+      <p class="paste-hint" id="paste-hint" role="status" hidden></p>
+      <input class="paste-box" id="paste-box" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="paste_ph" data-i18n-aria="paste_ph" hidden>
       <input id="file-input" type="file" multiple hidden
         accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.wma,.mp4,.m4v,.mov,.webm,.mkv,.avi,.3gp">
     </div>
     <div class="link">
-      <label class="label" for="link-url">أو هات أغنية بلينك</label>
+      <label class="label" for="link-url" data-i18n="link_label"></label>
       <form class="link-row" id="link-form">
         <input id="link-url" type="text" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false"
-          placeholder="الصق لينك YouTube أو SoundCloud" disabled>
-        <button class="btn" id="link-go" type="submit" disabled>هات الأغنية</button>
-        <button class="btn ghost" id="link-stop" type="button" hidden>إلغاء</button>
+          data-i18n-ph="link_ph" disabled>
+        <button class="btn" id="link-go" type="submit" data-i18n="link_go" disabled></button>
+        <button class="btn ghost" id="link-stop" type="button" data-i18n="cancel" hidden></button>
       </form>
       <div class="bar" id="link-bar-wrap" hidden><i id="link-bar"></i></div>
       <div class="link-foot">
         <p class="msg" id="link-msg" role="status" aria-live="polite"></p>
-        <button class="btn ghost small" id="link-update" type="button" hidden>حدّث أداة التنزيل</button>
+        <button class="btn ghost small" id="link-update" type="button" hidden></button>
       </div>
       <p class="link-detail" id="link-detail" dir="ltr" hidden></p>
     </div>
@@ -334,24 +347,24 @@ input[type="range"]:disabled { opacity: .5; cursor: not-allowed; }
 
   <section class="card analysis" aria-labelledby="an-h">
     <div class="an-head">
-      <h2 class="label" id="an-h">تحليل الأغنية</h2>
+      <h2 class="label" id="an-h" data-i18n="an_title"></h2>
       <span class="an-state" id="an-state" role="status" aria-live="polite"></span>
     </div>
     <div id="an-body" hidden>
       <div class="an-stats">
         <div class="stat wide">
-          <span class="label">المقام أو السلم</span>
+          <span class="label" data-i18n="an_key_label"></span>
           <strong id="an-key"></strong>
           <span class="sub" id="an-key-sub"></span>
           <p class="after" id="an-key-after" hidden></p>
         </div>
         <div class="stat">
-          <span class="label">السرعة</span>
+          <span class="label" data-i18n="an_speed_label"></span>
           <strong class="num" dir="ltr"><span id="an-bpm"></span> <small>BPM</small></strong>
           <span class="sub" id="an-bpm-sub"></span>
         </div>
         <div class="stat">
-          <span class="label">الدوزان</span>
+          <span class="label" data-i18n="an_tune_label"></span>
           <strong class="num" dir="ltr"><small>A =</small> <span id="an-tune"></span> <small>Hz</small></strong>
           <span class="sub" id="an-tune-sub"></span>
         </div>
@@ -362,98 +375,98 @@ input[type="range"]:disabled { opacity: .5; cursor: not-allowed; }
       </div>
       <p class="sub" id="an-alt"></p>
       <div id="an-sections-box" hidden>
-        <p class="label">الأغنية بتنقل بين أكتر من مقام. دوس على أي مقطع عشان تسمعه.</p>
+        <p class="label" data-i18n="an_sections_hint"></p>
         <ol class="sections" id="an-sections"></ol>
       </div>
-      <p class="foot">التحليل تقديري. ممكن يغلط في الأغاني اللي توزيعها زحمة، وساعات بيطلّع مقام قريب بنفس النغمات.</p>
+      <p class="foot" data-i18n="an_foot"></p>
     </div>
   </section>
 
   <div class="faders">
     <section class="card fader" aria-labelledby="pitch-h">
       <div class="fader-head">
-        <h2 id="pitch-h">الطبقة</h2>
-        <button class="reset" id="pitch-reset" type="button" data-lock>رجّع الأصل</button>
+        <h2 id="pitch-h" data-i18n="pitch"></h2>
+        <button class="reset" id="pitch-reset" type="button" data-lock data-i18n="reset"></button>
       </div>
       <div class="readout" id="pitch-readout">
         <output id="pitch-big" for="pitch" dir="ltr">0</output>
-        <span class="unit">تون</span>
+        <span class="unit" data-i18n="tones"></span>
       </div>
-      <p class="sub" id="pitch-sub">نفس طبقة التسجيل الأصلي</p>
+      <p class="sub" id="pitch-sub"></p>
       <div class="slide" dir="ltr">
-        <input id="pitch" type="range" min="-12" max="12" step="0.5" value="0" data-lock aria-label="الطبقة، بالنصف تون">
+        <input id="pitch" type="range" min="-12" max="12" step="0.5" value="0" data-lock data-i18n-aria="pitch_aria">
         <div class="scale" id="pitch-scale" aria-hidden="true"></div>
       </div>
       <div class="steps" dir="ltr">
-        <button class="chip" id="pitch-down" type="button" data-lock>نزّل نص تون</button>
-        <button class="chip" id="pitch-up" type="button" data-lock>ارفع نص تون</button>
+        <button class="chip" id="pitch-down" type="button" data-lock data-i18n="pitch_down"></button>
+        <button class="chip" id="pitch-up" type="button" data-lock data-i18n="pitch_up"></button>
       </div>
     </section>
 
     <section class="card fader" aria-labelledby="speed-h">
       <div class="fader-head">
-        <h2 id="speed-h">السرعة</h2>
-        <button class="reset" id="speed-reset" type="button" data-lock>رجّع الأصل</button>
+        <h2 id="speed-h" data-i18n="speed"></h2>
+        <button class="reset" id="speed-reset" type="button" data-lock data-i18n="reset"></button>
       </div>
       <div class="readout" id="speed-readout">
         <output id="speed-big" for="speed" dir="ltr">100</output>
-        <span class="unit">٪</span>
+        <span class="unit" data-i18n="pct"></span>
       </div>
-      <p class="sub" id="speed-sub">السرعة الأصلية</p>
+      <p class="sub" id="speed-sub"></p>
       <div class="slide" dir="ltr">
-        <input id="speed" type="range" min="50" max="200" step="1" value="100" data-lock aria-label="السرعة، نسبة مئوية">
+        <input id="speed" type="range" min="50" max="200" step="1" value="100" data-lock data-i18n-aria="speed_aria">
         <div class="scale" id="speed-scale" aria-hidden="true"></div>
       </div>
       <div class="steps" id="speed-presets" dir="ltr"></div>
       <div class="bpm">
         <span class="bpm-grp">
-          <label for="bpm-src">الأصل</label>
-          <input id="bpm-src" type="number" inputmode="decimal" min="30" max="300" step="0.1" dir="ltr" aria-label="سرعة الأغنية الأصلية، BPM">
+          <label for="bpm-src" data-i18n="bpm_src"></label>
+          <input id="bpm-src" type="number" inputmode="decimal" min="30" max="300" step="0.1" dir="ltr" data-i18n-aria="bpm_src_aria">
           <span class="bpm-unit" dir="ltr">BPM</span>
-          <button class="chip" id="bpm-half" type="button" dir="ltr" aria-label="نص السرعة الأصلية">÷2</button>
-          <button class="chip" id="bpm-double" type="button" dir="ltr" aria-label="ضعف السرعة الأصلية">×2</button>
+          <button class="chip" id="bpm-half" type="button" dir="ltr" data-i18n-aria="bpm_half_aria">÷2</button>
+          <button class="chip" id="bpm-double" type="button" dir="ltr" data-i18n-aria="bpm_double_aria">×2</button>
         </span>
         <span class="bpm-grp">
-          <label for="bpm-dst">الجديد</label>
-          <input id="bpm-dst" type="number" inputmode="decimal" min="15" max="600" step="0.1" dir="ltr" aria-label="السرعة المطلوبة، BPM">
+          <label for="bpm-dst" data-i18n="bpm_dst"></label>
+          <input id="bpm-dst" type="number" inputmode="decimal" min="15" max="600" step="0.1" dir="ltr" data-i18n-aria="bpm_dst_aria">
           <span class="bpm-unit" dir="ltr">BPM</span>
         </span>
       </div>
     </section>
   </div>
 
-  <section class="card listen" aria-label="اسمع قبل الحفظ">
-    <button class="play" id="play" type="button" disabled aria-label="شغّل">
+  <section class="card listen" data-i18n-aria="listen">
+    <button class="play" id="play" type="button" disabled>
       <svg viewBox="0 0 18 18" aria-hidden="true"><path id="play-icon" d="M4 2.5v13l11-6.5z" fill="currentColor"/></svg>
     </button>
     <div class="listen-body">
       <div class="listen-line">
-        <strong id="listen-name">اسمع قبل الحفظ</strong>
+        <strong id="listen-name"></strong>
         <time id="listen-time" dir="ltr">0:00 / 0:00</time>
       </div>
-      <div dir="ltr"><input id="seek" type="range" min="0" max="1000" step="1" value="0" disabled aria-label="موضع التشغيل"></div>
+      <div dir="ltr"><input id="seek" type="range" min="0" max="1000" step="1" value="0" disabled data-i18n-aria="seek_aria"></div>
     </div>
   </section>
 
-  <section class="card export" aria-label="التحويل والحفظ">
+  <section class="card export" data-i18n-aria="export_aria">
     <div class="export-row">
       <fieldset class="quality">
-        <legend>جودة الـ MP3</legend>
-        <label><input type="radio" name="kbps" id="kbps-128" value="128" data-lock><span dir="ltr">128</span> <small>حجم أصغر</small></label>
-        <label><input type="radio" name="kbps" id="kbps-192" value="192" data-lock checked><span dir="ltr">192</span> <small>مناسبة للحفلات</small></label>
-        <label><input type="radio" name="kbps" id="kbps-320" value="320" data-lock><span dir="ltr">320</span> <small>أعلى جودة</small></label>
+        <legend data-i18n="quality"></legend>
+        <label><input type="radio" name="kbps" id="kbps-128" value="128" data-lock><span dir="ltr">128</span> <small data-i18n="q_small"></small></label>
+        <label><input type="radio" name="kbps" id="kbps-192" value="192" data-lock checked><span dir="ltr">192</span> <small data-i18n="q_gigs"></small></label>
+        <label><input type="radio" name="kbps" id="kbps-320" value="320" data-lock><span dir="ltr">320</span> <small data-i18n="q_best"></small></label>
       </fieldset>
-      <button class="btn go" id="go" type="button">حوّل واحفظ MP3</button>
+      <button class="btn go" id="go" type="button"></button>
     </div>
     <div class="progress" id="progress" hidden>
       <div class="bar"><i id="bar"></i></div>
       <span class="progress-text" id="progress-text"></span>
-      <button class="btn ghost small" id="cancel" type="button">إلغاء</button>
+      <button class="btn ghost small" id="cancel" type="button" data-i18n="cancel"></button>
     </div>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
   </section>
 
-  <p class="foot">الملفات المحوّلة بتتحفظ في فولدر التنزيلات باسم الملف الأصلي وجنبه التغيير، زي <span dir="ltr">(key+2, speed110)</span>.</p>
+  <p class="foot" id="foot"></p>
 </div>
 
 <script id="lib-lame">function lamejs(){function X(c){return new Int32Array(c)}function K(c){return new Float32Array(c)}function ca(c){if(1==c.length)return K(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(ca(c));return n}function Ia(c){if(1==c.length)return X(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(Ia(c));return n}function dc(c){if(1==c.length)return new Int16Array(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(dc(c));return n}function Ob(c){if(1==c.length)return Array(c[0]);
@@ -2000,6 +2013,170 @@ if (typeof module !== 'undefined') module.exports = Analysis;
   var S = { items: [], currentId: null, semis: 0, speed: 100, kbps: 192, busy: false, cancel: null, cancelled: false, cache: null };
   var nextId = 1;
 
+  /* ---------- Language: English first, Arabic one tap away ---------- */
+  var STR = {
+    en: {
+      app_name: 'Pitch & Speed',
+      tagline: 'Change the key and speed of any song and save it as MP3. Everything runs on your device; nothing is uploaded.',
+      embed_note: 'Saving does not work inside this preview. Download the file and open it in Chrome or Edge.',
+      files: 'Files', pick: 'Choose files', paste: 'Paste',
+      drop_hint: 'or drop them here. Video, WAV or MP3, several at once.',
+      paste_ph: 'Press and hold here, then tap Paste',
+      paste_hint_touch: 'The browser did not hand over the copied file. Press and hold the box below, then tap Paste.',
+      paste_hint_keys: 'The browser did not hand over the copied file. Click the box below and press Ctrl+V.',
+      paste_none: 'Nothing usable on the clipboard. Copy an audio or video file first.',
+      paste_link: 'That is a link. Links work on the computer only, when the program is opened from Start Pitch-Speed.bat.',
+      link_label: 'Or fetch a song by link', link_ph: 'Paste a YouTube or SoundCloud link', link_go: 'Fetch song', cancel: 'Cancel',
+      link_hint: 'Links work on the computer only, when the program is opened from Start Pitch-Speed.bat.',
+      an_title: 'Song analysis', an_key_label: 'Scale or maqam', an_speed_label: 'Tempo', an_tune_label: 'Tuning',
+      an_sections_hint: 'The song moves between scales. Tap a section to hear it.',
+      an_foot: 'The analysis is an estimate. Busy arrangements can fool it, and it sometimes names a related scale that uses the same notes.',
+      an_unreadable: 'This file could not be read', an_wait: 'Waiting…', an_running: 'Analysing {0}',
+      an_fail: 'Could not analyse this file', an_silent: 'Too quiet or too short to find any notes',
+      conf_high: 'high confidence', conf_mid: 'medium confidence', conf_low: 'low confidence, check the other candidates',
+      an_also: 'as a maqam: {0}', an_after_pitch: 'After the pitch change: {0} ({1})', an_alts: 'Other candidates: {0}',
+      bpm_none: 'No clear beat', bpm_after: 'After the change: {0}', bpm_edited: 'Set by you',
+      bpm_loose: 'Unsteady beat, the number is approximate', bpm_steady: 'Steady beat',
+      tune_std: 'Standard tuning', tune_above: '{0} cents above standard', tune_below: '{0} cents below standard',
+      notes: 'Notes of the scale. The bar under each note shows how much it is played.',
+      notes_after: 'Notes of the scale after the change. The bar under each note shows how much it is played.',
+      note_outside: 'A note from outside the scale',
+      pitch: 'Pitch', reset: 'Reset', tones: 'tones', pct: '%', pitch_aria: 'Pitch, in semitones',
+      pitch_down: 'Down ½ tone', pitch_up: 'Up ½ tone', pitch_same: 'Same key as the original',
+      pitch_above: '{0} semitone{1} above the original', pitch_below: '{0} semitone{1} below the original',
+      speed: 'Speed', speed_aria: 'Speed, percent', speed_same: 'Original speed',
+      speed_faster: 'Faster than the original', speed_slower: 'Slower than the original', speed_len: '. Length {0} instead of {1}',
+      bpm_src: 'Original', bpm_dst: 'Target', bpm_src_aria: 'Original tempo, BPM', bpm_dst_aria: 'Target tempo, BPM',
+      bpm_half_aria: 'Halve the original tempo', bpm_double_aria: 'Double the original tempo',
+      listen: 'Listen before saving', play: 'Play', pause: 'Pause', seek_aria: 'Playback position',
+      export_aria: 'Convert and save', quality: 'MP3 quality', q_small: 'smaller file', q_gigs: 'good for gigs', q_best: 'best quality',
+      go_one: 'Convert and save MP3', go_many: 'Convert and save {0} as MP3', go_busy: 'Converting…',
+      foot: 'Converted files go to your Downloads folder under the original name plus the change, like {0}.',
+      lbl_tones: '{0} tones', lbl_speed: 'speed {0}', lbl_none: 'no change', comma: ', ',
+      sample_name: 'A phrase in maqam Hijaz', kind_sample: 'sample', kind_link: 'from a link', kind_video: 'video', kind_audio: 'audio',
+      st_reading: 'Reading…', st_queued: 'Queued', st_working: 'Converting {0}', st_ready: 'Ready',
+      pick_title: 'Select this file to listen', save: 'Save', share: 'Share', remove: 'Remove {0}',
+      err_read: 'The browser cannot read this file', err_convert: 'Something went wrong while converting',
+      skipped: 'Skipped {0}: not audio or video.', progress: 'File {0} of {1}',
+      already: 'These files are already converted with these settings. Saved again.', nothing: 'No files to convert.',
+      cancelled: 'Cancelled. Files finished before that are saved.',
+      none_done: 'No file was converted. Convert the video to MP4 first, or use Chrome.',
+      saved: 'Saved {0} in {1} seconds.', the_file: 'the file', saved_failed: ' {0} could not be converted.',
+      share_fail: 'Sharing did not work. Use the Save button.',
+      le_badurl: 'That is not a full link. Paste it exactly as it appears in the browser.',
+      le_unsupported: 'This site is not supported, or the link is not a song.',
+      le_private: 'This song is private or needs a sign-in.', le_unavailable: 'The song is not there, or it was removed.',
+      le_filtered: 'This is a live stream, or longer than 40 minutes.', le_toolarge: 'This file is too large.',
+      le_network: 'No internet connection, or the site is not answering.', le_notool: 'The downloader (yt-dlp) is not on this computer.',
+      le_busy: 'A song is already downloading. Wait for it to finish.', le_helper: 'The program was closed. Run Start Pitch-Speed.bat again.',
+      le_failed: 'The download did not finish. Update the downloader and try again.',
+      lk_wait: 'One moment…', lk_update: 'Update the downloader', lk_install: 'Get the downloader',
+      lk_opening: 'Opening the song…', lk_added: 'Added: {0}', lk_down: 'Downloading {0}', lk_info: 'Getting the song details…',
+      lk_cancelled: 'Cancelled.', lk_updating: 'Updating the downloader…', lk_installing: 'Getting the downloader…',
+      lk_install_fail: 'Could not get the downloader. Check the internet connection and try again.',
+      lk_ready: 'The downloader is ready, version {0}. Try the link.', lk_ready_again: 'The downloader is ready, version {0}. Try the link again.',
+      lk_update_fail: 'The update did not work. Check the internet connection and try again.', lk_prepare: 'Getting the downloader ready…'
+    },
+    ar: {
+      app_name: 'طبقة وسرعة',
+      tagline: 'غيّر طبقة أي أغنية وسرعتها واحفظها MP3. التحويل بيتم على جهازك، ومفيش ملف بيترفع لأي مكان.',
+      embed_note: 'الحفظ مش بيشتغل جوّه نافذة العرض دي. نزّل الملف على جهازك وافتحه في Chrome أو Edge.',
+      files: 'الملفات', pick: 'اختار ملفات', paste: 'لصق',
+      drop_hint: 'أو اسحبها هنا. فيديو، WAV أو MP3، وتقدر تحط كذا ملف مرة واحدة.',
+      paste_ph: 'دوس مطوّل هنا واختار Paste',
+      paste_hint_touch: 'المتصفح ما سلّمش الملف المنسوخ. دوس مطوّل على الخانة اللي تحت واختار Paste.',
+      paste_hint_keys: 'المتصفح ما سلّمش الملف المنسوخ. دوس على الخانة اللي تحت واضغط Ctrl+V.',
+      paste_none: 'مفيش حاجة تنفع في الحافظة. انسخ ملف صوت أو فيديو الأول.',
+      paste_link: 'ده لينك. اللينكات بتشتغل على الكمبيوتر بس، لما تفتح البرنامج من ملف Start Pitch-Speed.bat.',
+      link_label: 'أو هات أغنية بلينك', link_ph: 'الصق لينك YouTube أو SoundCloud', link_go: 'هات الأغنية', cancel: 'إلغاء',
+      link_hint: 'خانة اللينك بتشتغل على الكمبيوتر بس، لما تفتح البرنامج من ملف Start Pitch-Speed.bat.',
+      an_title: 'تحليل الأغنية', an_key_label: 'المقام أو السلم', an_speed_label: 'السرعة', an_tune_label: 'الدوزان',
+      an_sections_hint: 'الأغنية بتنقل بين أكتر من مقام. دوس على أي مقطع عشان تسمعه.',
+      an_foot: 'التحليل تقديري. ممكن يغلط في الأغاني اللي توزيعها زحمة، وساعات بيطلّع مقام قريب بنفس النغمات.',
+      an_unreadable: 'الملف ده ما اتقراش', an_wait: 'في الدور…', an_running: 'بيحلّل {0}',
+      an_fail: 'ما قدرتش أحلّل الملف ده', an_silent: 'المقطع ساكت أو قصير قوي، مفيش نغمات كفاية',
+      conf_high: 'ثقة عالية', conf_mid: 'ثقة متوسطة', conf_low: 'ثقة ضعيفة، بص على الاحتمالات التانية',
+      an_also: 'في المقامات: {0}', an_after_pitch: 'بعد تعديل الطبقة: {0} ({1})', an_alts: 'احتمالات تانية: {0}',
+      bpm_none: 'مفيش إيقاع واضح', bpm_after: 'بعد التعديل: {0}', bpm_edited: 'رقم إنت اللي حاطّه',
+      bpm_loose: 'الإيقاع مش ثابت، الرقم تقريبي', bpm_steady: 'إيقاع ثابت',
+      tune_std: 'الدوزان العادي', tune_above: 'أعلى من العادي بـ {0} سنت', tune_below: 'أوطى من العادي بـ {0} سنت',
+      notes: 'نغمات السلم. الخط تحت كل نغمة بيبيّن هي بتتلعب قد إيه.',
+      notes_after: 'نغمات السلم بعد التعديل. الخط تحت كل نغمة بيبيّن هي بتتلعب قد إيه.',
+      note_outside: 'نغمة من برّه السلم',
+      pitch: 'الطبقة', reset: 'رجّع الأصل', tones: 'تون', pct: '٪', pitch_aria: 'الطبقة، بالنصف تون',
+      pitch_down: 'نزّل نص تون', pitch_up: 'ارفع نص تون', pitch_same: 'نفس طبقة التسجيل الأصلي',
+      pitch_above: 'أعلى من الأصل بـ {0} نصف تون', pitch_below: 'أوطى من الأصل بـ {0} نصف تون',
+      speed: 'السرعة', speed_aria: 'السرعة، نسبة مئوية', speed_same: 'السرعة الأصلية',
+      speed_faster: 'أسرع من الأصل', speed_slower: 'أبطأ من الأصل', speed_len: '. المدة {0} بدل {1}',
+      bpm_src: 'الأصل', bpm_dst: 'الجديد', bpm_src_aria: 'سرعة الأغنية الأصلية، BPM', bpm_dst_aria: 'السرعة المطلوبة، BPM',
+      bpm_half_aria: 'نص السرعة الأصلية', bpm_double_aria: 'ضعف السرعة الأصلية',
+      listen: 'اسمع قبل الحفظ', play: 'شغّل', pause: 'وقّف', seek_aria: 'موضع التشغيل',
+      export_aria: 'التحويل والحفظ', quality: 'جودة الـ MP3', q_small: 'حجم أصغر', q_gigs: 'مناسبة للحفلات', q_best: 'أعلى جودة',
+      go_one: 'حوّل واحفظ MP3', go_many: 'حوّل واحفظ {0} MP3', go_busy: 'بيحوّل…',
+      foot: 'الملفات المحوّلة بتتحفظ في فولدر التنزيلات باسم الملف الأصلي وجنبه التغيير، زي {0}.',
+      lbl_tones: '{0} تون', lbl_speed: 'سرعة {0}', lbl_none: 'من غير تغيير', comma: '، ',
+      sample_name: 'جملة على مقام الحجاز', kind_sample: 'عيّنة تجريبية', kind_link: 'من لينك', kind_video: 'فيديو', kind_audio: 'صوت',
+      st_reading: 'بيقرا الملف…', st_queued: 'في الدور', st_working: 'بيتحوّل {0}', st_ready: 'جاهز',
+      pick_title: 'اختار الملف ده للسماع', save: 'حفظ', share: 'مشاركة', remove: 'شيل {0}',
+      err_read: 'المتصفح مش قادر يقرا الملف ده', err_convert: 'حصلت مشكلة في التحويل',
+      skipped: 'اتساب {0} عشان مش صوت ولا فيديو.', progress: 'ملف {0} من {1}',
+      already: 'الملفات محوّلة بالإعدادات دي، واتحفظت تاني.', nothing: 'مفيش ملفات تتحوّل.',
+      cancelled: 'اتلغى. اللي خلص قبل الإلغاء محفوظ.',
+      none_done: 'ولا ملف اتحوّل. جرّب تحوّل الفيديو لـ MP4 الأول أو استخدم Chrome.',
+      saved: 'اتحفظ {0} في {1} ثانية.', the_file: 'الملف', saved_failed: ' و{0} ما اتحوّلش.',
+      share_fail: 'المشاركة ما اشتغلتش. جرّب زرار «حفظ».',
+      le_badurl: 'ده مش لينك كامل. الصق اللينك زي ما هو من المتصفح.',
+      le_unsupported: 'الموقع ده مش مدعوم، أو اللينك مش لينك أغنية.',
+      le_private: 'الأغنية دي خاصة أو محتاجة تسجيل دخول.', le_unavailable: 'الأغنية مش موجودة أو اتشالت من الموقع.',
+      le_filtered: 'اللينك ده بث مباشر أو أطول من 40 دقيقة.', le_toolarge: 'الملف ده كبير قوي.',
+      le_network: 'مفيش اتصال بالإنترنت، أو الموقع مش بيرد.', le_notool: 'أداة التنزيل (yt-dlp) مش موجودة على الجهاز.',
+      le_busy: 'فيه أغنية بتنزل دلوقتي. استنى لما تخلص.', le_helper: 'المشغّل اتقفل. شغّل Start Pitch-Speed.bat تاني.',
+      le_failed: 'التنزيل ما كملش. حدّث أداة التنزيل وجرّب تاني.',
+      lk_wait: 'لحظة…', lk_update: 'حدّث أداة التنزيل', lk_install: 'نزّل أداة التنزيل',
+      lk_opening: 'بيفتح الأغنية…', lk_added: 'اتضافت: {0}', lk_down: 'بينزّل {0}', lk_info: 'بيجيب بيانات الأغنية…',
+      lk_cancelled: 'اتلغى.', lk_updating: 'بيحدّث أداة التنزيل…', lk_installing: 'بينزّل أداة التنزيل…',
+      lk_install_fail: 'ما قدرتش أنزّل أداة التنزيل. اتأكد من الإنترنت وجرّب تاني.',
+      lk_ready: 'أداة التنزيل جاهزة، نسخة {0}. جرّب اللينك.', lk_ready_again: 'أداة التنزيل جاهزة، نسخة {0}. جرّب اللينك تاني.',
+      lk_update_fail: 'التحديث ما نفعش. اتأكد من الإنترنت وجرّب تاني.', lk_prepare: 'بيجهّز أداة التنزيل…'
+    }
+  };
+  var LANG = 'en';
+  try { if (localStorage.getItem('ps-lang') === 'ar') LANG = 'ar'; } catch (e) {}
+  function t(key) {
+    var s = STR[LANG][key];
+    if (s == null) s = STR.en[key];
+    for (var i = 1; i < arguments.length; i++) s = s.split('{' + (i - 1) + '}').join(arguments[i]);
+    return s;
+  }
+  /* Keep numbers and Latin names in reading order inside Arabic text. */
+  function ltr(v) { return '⁦' + v + '⁩'; }
+  function iso(v) { return '⁨' + v + '⁩'; }
+  function applyLang() {
+    var root = document.documentElement, nodes, i;
+    root.lang = LANG; root.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+    document.title = t('app_name');
+    nodes = document.querySelectorAll('[data-i18n]');
+    for (i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+    nodes = document.querySelectorAll('[data-i18n-aria]');
+    for (i = 0; i < nodes.length; i++) nodes[i].setAttribute('aria-label', t(nodes[i].getAttribute('data-i18n-aria')));
+    nodes = document.querySelectorAll('[data-i18n-ph]');
+    for (i = 0; i < nodes.length; i++) nodes[i].placeholder = t(nodes[i].getAttribute('data-i18n-ph'));
+    $('lang-btn').textContent = LANG === 'ar' ? 'English' : 'عربي';
+    $('lang-btn').lang = LANG === 'ar' ? 'en' : 'ar';
+    $('foot').textContent = t('foot', ltr('(key+2, speed110)'));
+    $('play').setAttribute('aria-label', t(player.playing ? 'pause' : 'play'));
+    $('msg').textContent = lastSay ? lastSay() : '';
+    $('link-msg').textContent = lastLink ? lastLink() : '';
+    paintPasteHint();
+    renderList(); paintControls(); paintLink();
+  }
+  function setLang(lang) {
+    LANG = lang;
+    try { localStorage.setItem('ps-lang', lang); } catch (e) {}
+    applyLang();
+  }
+
+
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function find(id) { for (var i = 0; i < S.items.length; i++) if (S.items[i].id === id) return S.items[i]; return null; }
@@ -2025,22 +2202,23 @@ if (typeof module !== 'undefined') module.exports = Analysis;
   }
   function numText(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + String(Math.abs(n)); }
   function settingsSig() { return S.semis + '|' + S.speed + '|' + S.kbps; }
-  function settingsLabel() {
+  function settingsLabel(semis, speed) {
     var parts = [];
-    if (S.semis) parts.push('\u2066' + tonesText(S.semis) + '\u2069 تون');
-    if (S.speed !== 100) parts.push('سرعة \u2066' + S.speed + '%\u2069');
-    return parts.length ? parts.join('، ') : 'من غير تغيير';
+    if (semis) parts.push(t('lbl_tones', ltr(tonesText(semis))));
+    if (speed !== 100) parts.push(t('lbl_speed', ltr(speed + '%')));
+    return parts.length ? parts.join(t('comma')) : t('lbl_none');
   }
   function round1(v) { return Math.round(v * 10) / 10; }
 
   /* ---------- Names of notes and scales. Pitches are counted in quarter tones above C. ---------- */
   var NAT = [0, 4, 8, 10, 14, 18, 22];
   var LET = ['C', 'D', 'E', 'F', 'G', 'A', 'B'], SOL = ['دو', 'ري', 'مي', 'فا', 'صول', 'لا', 'سي'];
+  var SOL_EN = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'];
   var ACC_AR = { '-3': ' بيمول ونص', '-2': ' بيمول', '-1': ' نص بيمول', '0': '', '1': ' نص دييز', '2': ' دييز', '3': ' دييز ونص' };
   var ACC_LAT = { '-3': '1½♭', '-2': '♭', '-1': '½♭', '0': '', '1': '½♯', '2': '♯', '3': '1½♯' };
   var SCALE_INFO = {
-    major: { ar: 'ماجير', lat: 'major', also: 'عجم', west: true },
-    minor: { ar: 'مينير', lat: 'minor', also: 'نهاوند', west: true },
+    major: { ar: 'ماجير', lat: 'major', also: 'عجم', alsoLat: 'Ajam', west: true },
+    minor: { ar: 'مينير', lat: 'minor', also: 'نهاوند', alsoLat: 'Nahawand', west: true },
     kurd: { ar: 'كرد', lat: 'Kurd' }, hijaz: { ar: 'حجاز', lat: 'Hijaz' }, hijazkar: { ar: 'حجاز كار', lat: 'Hijaz Kar' },
     rast: { ar: 'راست', lat: 'Rast' }, bayati: { ar: 'بياتي', lat: 'Bayati' }, saba: { ar: 'صبا', lat: 'Saba' },
     sikah: { ar: 'سيكاه', lat: 'Sikah' }, huzam: { ar: 'هزام', lat: 'Huzam' }
@@ -2048,7 +2226,7 @@ if (typeof module !== 'undefined') module.exports = Analysis;
   var SCALE_DEG = {};
   Analysis.SCALES.forEach(function (s) { SCALE_DEG[s.id] = s.deg; });
   function mod24(q) { return ((q % 24) + 24) % 24; }
-  function noteName(letter, acc) { return { ar: SOL[letter] + ACC_AR[acc], lat: LET[letter] + ACC_LAT[acc] }; }
+  function noteName(letter, acc) { return { ar: SOL[letter] + ACC_AR[acc], lat: LET[letter] + ACC_LAT[acc], sol: SOL_EN[letter] + (acc ? ' ' + ACC_LAT[acc] : '') }; }
   function plainNote(q) {
     q = mod24(q);
     var black = { 2: [1, -2], 6: [2, -2], 12: [3, 2], 16: [5, -2], 20: [6, -2] };
@@ -2077,11 +2255,14 @@ if (typeof module !== 'undefined') module.exports = Analysis;
     }
     return best ? best.names : deg.map(function (q) { return plainNote(tonic + q); });
   }
+  /* Names follow the chosen language; `other` is the same thing in the other notation. */
   function keyLabel(key, shift) {
     var tonic = mod24(key.tonic + (shift || 0)), info = SCALE_INFO[key.scale], names = spell(key.scale, tonic);
+    var ar = info.west ? names[0].ar + ' ' + info.ar : info.ar + ' على ' + names[0].ar;
+    var lat = info.west ? names[0].lat + ' ' + info.lat : info.lat + ' on ' + names[0].lat;
     return {
-      ar: info.west ? names[0].ar + ' ' + info.ar : info.ar + ' على ' + names[0].ar,
-      lat: names[0].lat + ' ' + info.lat, also: info.also || '', names: names, tonic: tonic
+      main: LANG === 'ar' ? ar : lat, other: LANG === 'ar' ? lat : ar,
+      also: info.also ? (LANG === 'ar' ? info.also : info.alsoLat) : '', names: names, tonic: tonic
     };
   }
   function outputName(name) {
@@ -2091,8 +2272,14 @@ if (typeof module !== 'undefined') module.exports = Analysis;
     if (S.speed !== 100) tags.push('speed' + S.speed);
     return base + (tags.length ? ' (' + tags.join(', ') + ')' : '') + '.mp3';
   }
-  function filesWord(n) { return n === 1 ? 'ملف' : n === 2 ? 'ملفين' : n <= 10 ? n + ' ملفات' : n + ' ملف'; }
-  function say(text) { $('msg').textContent = text || ''; }
+  function filesWord(n) {
+    if (LANG !== 'ar') return n === 1 ? '1 file' : n + ' files';
+    return n === 1 ? 'ملف' : n === 2 ? 'ملفين' : n <= 10 ? n + ' ملفات' : n + ' ملف';
+  }
+  /* Messages are kept as functions so they can be shown again when the language changes. */
+  var lastSay = null;
+  function say(fn) { lastSay = fn || null; $('msg').textContent = fn ? fn() : ''; }
+  function nameOf(it) { return it.sample ? t('sample_name') : it.name; }
 
   /* ---------- Decoding ---------- */
   function decode(file) {
@@ -2207,17 +2394,17 @@ if (typeof module !== 'undefined') module.exports = Analysis;
     };
     node.connect(player.ctx.destination);
     player.node = node; player.playing = true;
-    $('play-icon').setAttribute('d', PAUSE_PATH); $('play').setAttribute('aria-label', 'وقّف');
+    $('play-icon').setAttribute('d', PAUSE_PATH); $('play').setAttribute('aria-label', t('pause'));
     (function loop() { if (!player.playing) return; paintTime(); player.raf = requestAnimationFrame(loop); })();
   }
   function playerPause() {
     if (player.node) { player.node.onaudioprocess = null; try { player.node.disconnect(); } catch (e) {} player.node = null; }
     player.playing = false; cancelAnimationFrame(player.raf);
-    $('play-icon').setAttribute('d', PLAY_PATH); $('play').setAttribute('aria-label', 'شغّل');
+    $('play-icon').setAttribute('d', PLAY_PATH); $('play').setAttribute('aria-label', t('play'));
   }
   function paintTime() {
     var it = current(), pcm = player.pcm;
-    $('listen-name').textContent = it ? it.name : 'اسمع قبل الحفظ';
+    $('listen-name').textContent = it ? nameOf(it) : t('listen');
     if (!pcm) { $('listen-time').textContent = '0:00 / 0:00'; return; }
     var pos = playerPos();
     if (!player.seeking) $('seek').value = Math.round(1000 * pos / pcm.length);
@@ -2242,14 +2429,14 @@ if (typeof module !== 'undefined') module.exports = Analysis;
     $('pitch-big').textContent = tonesText(S.semis);
     $('pitch-readout').classList.toggle('is-changed', S.semis !== 0);
     $('pitch-reset').disabled = S.semis === 0 || S.busy;
-    $('pitch-sub').textContent = S.semis === 0 ? 'نفس طبقة التسجيل الأصلي'
-      : (S.semis > 0 ? 'أعلى من الأصل بـ ' : 'أوطى من الأصل بـ ') + '\u2066' + Math.abs(S.semis) + '\u2069 نصف تون';
+    $('pitch-sub').textContent = S.semis === 0 ? t('pitch_same')
+      : t(S.semis > 0 ? 'pitch_above' : 'pitch_below', ltr(Math.abs(S.semis)), Math.abs(S.semis) === 1 ? '' : 's');
     $('speed-big').textContent = String(S.speed);
     $('speed').setAttribute('aria-valuetext', S.speed + '%');
     $('speed-readout').classList.toggle('is-changed', S.speed !== 100);
     $('speed-reset').disabled = S.speed === 100 || S.busy;
-    $('speed-sub').textContent = S.speed === 100 ? 'السرعة الأصلية'
-      : (S.speed > 100 ? 'أسرع من الأصل' : 'أبطأ من الأصل') + (d ? '. المدة \u2066' + fmtTime(d / tempo()) + '\u2069 بدل \u2066' + fmtTime(d) + '\u2069' : '');
+    $('speed-sub').textContent = S.speed === 100 ? t('speed_same')
+      : t(S.speed > 100 ? 'speed_faster' : 'speed_slower') + (d ? t('speed_len', ltr(fmtTime(d / tempo())), ltr(fmtTime(d))) : '');
     var chips = $('speed-presets').children;
     for (var i = 0; i < chips.length; i++) chips[i].setAttribute('aria-pressed', String(Number(chips[i].dataset.v) === S.speed));
     var bpm = it && it.bpm, src = $('bpm-src'), dst = $('bpm-dst');
@@ -2329,13 +2516,13 @@ if (typeof module !== 'undefined') module.exports = Analysis;
     });
   }
   function paintAnState() {
-    var it = current(), an = it && it.an, t = '';
-    if (it && it.status === 'error') t = 'الملف ده ما اتقراش';
-    else if (it && !an) t = 'في الدور…';
-    else if (an && an.state === 'run') t = 'بيحلّل ⁦' + Math.round(an.p * 100) + '%⁩';
-    else if (an && an.state === 'fail') t = 'ما قدرتش أحلّل الملف ده';
-    else if (an && !an.res.key) t = 'المقطع ساكت أو قصير قوي، مفيش نغمات كفاية';
-    $('an-state').textContent = t;
+    var it = current(), an = it && it.an, txt = '';
+    if (it && it.status === 'error') txt = t('an_unreadable');
+    else if (it && !an) txt = t('an_wait');
+    else if (an && an.state === 'run') txt = t('an_running', ltr(Math.round(an.p * 100) + '%'));
+    else if (an && an.state === 'fail') txt = t('an_fail');
+    else if (an && !an.res.key) txt = t('an_silent');
+    $('an-state').textContent = txt;
   }
   function seekTo(seconds) {
     if (!player.pcm || S.busy) return;
@@ -2346,8 +2533,8 @@ if (typeof module !== 'undefined') module.exports = Analysis;
   }
   function noteChip(name, level, cls) {
     var li = el('li', 'tone' + (cls ? ' ' + cls : ''));
-    li.appendChild(el('b', '', name.ar));
-    var lat = el('span', '', name.lat); lat.dir = 'ltr'; li.appendChild(lat);
+    li.appendChild(el('b', '', LANG === 'ar' ? name.ar : name.lat));
+    var alt = el('span', '', LANG === 'ar' ? name.lat : name.sol); alt.dir = 'ltr'; li.appendChild(alt);
     var bar = el('i'); bar.style.setProperty('--v', String(Math.max(0, Math.min(1, level || 0)))); li.appendChild(bar);
     return li;
   }
@@ -2356,24 +2543,24 @@ if (typeof module !== 'undefined') module.exports = Analysis;
     paintAnState();
     if (!an || an.state !== 'done' || !an.res.key) { body.hidden = true; return; }
     var res = an.res, shift = Math.round(S.semis * 2), orig = keyLabel(res.key, 0), now = keyLabel(res.key, shift);
-    var conf = { high: 'ثقة عالية', mid: 'ثقة متوسطة', low: 'ثقة ضعيفة، بص على الاحتمالات التانية' }[res.key.conf];
+    var conf = t('conf_' + res.key.conf);
     body.hidden = false;
-    $('an-key').textContent = orig.ar;
-    $('an-key-sub').textContent = '⁦' + orig.lat + '⁩' + (orig.also ? ' · في المقامات: ' + orig.also : '') + ' · ' + conf;
+    $('an-key').textContent = orig.main;
+    $('an-key-sub').textContent = iso(orig.other) + (orig.also ? ' · ' + t('an_also', orig.also) : '') + ' · ' + conf;
     $('an-key-after').hidden = !shift;
-    $('an-key-after').textContent = shift ? 'بعد تعديل الطبقة: ' + now.ar + ' ⁦(' + now.lat + ')⁩' : '';
+    $('an-key-after').textContent = shift ? t('an_after_pitch', now.main, iso(now.other)) : '';
 
     $('an-bpm').textContent = it.bpm ? String(it.bpm) : '—';
-    $('an-bpm-sub').textContent = !it.bpm ? 'مفيش إيقاع واضح' : S.speed !== 100 ? 'بعد التعديل: ⁦' + round1(it.bpm * S.speed / 100) + ' BPM⁩'
-      : it.bpmEdited ? 'رقم إنت اللي حاطّه' : res.bpmConf < 0.15 ? 'الإيقاع مش ثابت، الرقم تقريبي' : 'إيقاع ثابت';
+    $('an-bpm-sub').textContent = !it.bpm ? t('bpm_none') : S.speed !== 100 ? t('bpm_after', ltr(round1(it.bpm * S.speed / 100) + ' BPM'))
+      : it.bpmEdited ? t('bpm_edited') : res.bpmConf < 0.15 ? t('bpm_loose') : t('bpm_steady');
     $('an-tune').textContent = String(round1(440 * Math.pow(2, res.tuning / 1200)));
-    $('an-tune-sub').textContent = Math.abs(res.tuning) <= 6 ? 'الدوزان العادي'
-      : (res.tuning > 0 ? 'أعلى من' : 'أوطى من') + ' العادي بـ ⁦' + Math.abs(res.tuning) + '⁩ سنت';
+    $('an-tune-sub').textContent = Math.abs(res.tuning) <= 6 ? t('tune_std')
+      : t(res.tuning > 0 ? 'tune_above' : 'tune_below', ltr(Math.abs(res.tuning)));
 
     /* The scale's notes with how much each is played, then any strong note from outside the scale. */
     var deg = SCALE_DEG[res.key.scale], list = $('an-notes'), inScale = {}, i;
     list.textContent = '';
-    $('an-notes-h').textContent = (shift ? 'نغمات السلم بعد التعديل' : 'نغمات السلم') + '. الخط تحت كل نغمة بيبيّن هي بتتلعب قد إيه.';
+    $('an-notes-h').textContent = t(shift ? 'notes_after' : 'notes');
     for (i = 0; i < deg.length; i++) {
       inScale[mod24(res.key.tonic + deg[i])] = true;
       list.appendChild(noteChip(now.names[i], res.pcp[mod24(res.key.tonic + deg[i])], i === 0 ? 'is-tonic' : ''));
@@ -2381,18 +2568,18 @@ if (typeof module !== 'undefined') module.exports = Analysis;
     for (i = 0; i < 24; i++) {
       if (!inScale[i] && res.pcp[i] >= 0.22) {
         var chip = noteChip(plainNote(i + shift), res.pcp[i], 'is-off');
-        chip.title = 'نغمة من برّه السلم'; list.appendChild(chip);
+        chip.title = t('note_outside'); list.appendChild(chip);
       }
     }
     $('an-alt').hidden = !res.alts.length;
-    $('an-alt').textContent = res.alts.length ? 'احتمالات تانية: ' + res.alts.map(function (k) { return keyLabel(k, shift).ar; }).join('، ') : '';
+    $('an-alt').textContent = res.alts.length ? t('an_alts', res.alts.map(function (k) { return keyLabel(k, shift).main; }).join(t('comma'))) : '';
 
     var box = $('an-sections-box'), ol = $('an-sections');
     box.hidden = !res.sections.length; ol.textContent = '';
     res.sections.forEach(function (sec) {
       var li = el('li'), btn = el('button', 'sec'); btn.type = 'button';
       var tm = el('time', '', fmtTime(sec.start) + ' – ' + fmtTime(sec.end)); tm.dir = 'ltr';
-      btn.appendChild(tm); btn.appendChild(el('span', '', keyLabel(sec, shift).ar));
+      btn.appendChild(tm); btn.appendChild(el('span', '', keyLabel(sec, shift).main));
       btn.addEventListener('click', function () { seekTo(sec.start); });
       li.appendChild(btn); ol.appendChild(li);
     });
@@ -2400,7 +2587,7 @@ if (typeof module !== 'undefined') module.exports = Analysis;
   function paintGo() {
     var n = S.items.length;
     $('go').disabled = S.busy || n === 0;
-    $('go').textContent = S.busy ? 'بيحوّل…' : n > 1 ? 'حوّل واحفظ ' + filesWord(n) + ' MP3' : 'حوّل واحفظ MP3';
+    $('go').textContent = S.busy ? t('go_busy') : n > 1 ? t('go_many', filesWord(n)) : t('go_one');
   }
   function lock(on) {
     var nodes = document.querySelectorAll('[data-lock]');
@@ -2411,18 +2598,18 @@ if (typeof module !== 'undefined') module.exports = Analysis;
 
   /* ---------- File list ---------- */
   function statusOf(it) {
-    if (it.status === 'error') return { text: it.error, cls: 'is-error' };
-    if (it.status === 'reading') return { text: 'بيقرا الملف…', cls: '' };
-    if (it.status === 'queued') return { text: 'في الدور', cls: '' };
-    if (it.status === 'working') return { text: 'بيتحوّل \u2066' + Math.round((it.progress || 0) * 100) + '%\u2069', cls: '' };
-    if (it.result) return { text: 'جاهز · ' + it.result.label, cls: 'is-done' };
+    if (it.status === 'error') return { text: t(it.error), cls: 'is-error' };
+    if (it.status === 'reading') return { text: t('st_reading'), cls: '' };
+    if (it.status === 'queued') return { text: t('st_queued'), cls: '' };
+    if (it.status === 'working') return { text: t('st_working', ltr(Math.round((it.progress || 0) * 100) + '%')), cls: '' };
+    if (it.result) return { text: t('st_ready') + ' · ' + settingsLabel(it.result.semis, it.result.speed) + ' · ' + ltr(fmtSize(it.result.size)), cls: 'is-done' };
     return { text: '', cls: '' };
   }
   function metaOf(it) {
-    var parts = [it.sample ? 'عيّنة تجريبية' : it.link ? 'من لينك' : it.video ? 'فيديو' : 'صوت'];
+    var parts = [t(it.sample ? 'kind_sample' : it.link ? 'kind_link' : it.video ? 'kind_video' : 'kind_audio')];
     if (it.duration) parts.push('\u2066' + fmtTime(it.duration) + '\u2069');
     if (it.file) parts.push('\u2066' + fmtSize(it.file.size) + '\u2069');
-    if (it.an && it.an.state === 'done' && it.an.res.key) parts.push(keyLabel(it.an.res.key, 0).ar);
+    if (it.an && it.an.state === 'done' && it.an.res.key) parts.push(keyLabel(it.an.res.key, 0).main);
     if (it.bpm) parts.push('\u2066' + it.bpm + ' BPM\u2069');
     return parts.join(' · ');
   }
@@ -2432,10 +2619,10 @@ if (typeof module !== 'undefined') module.exports = Analysis;
       var row = el('li', 'row' + (it.id === S.currentId ? ' is-current' : ''));
       var pick = el('button', 'row-pick'); pick.type = 'button';
       pick.setAttribute('aria-pressed', String(it.id === S.currentId));
-      pick.title = 'اختار الملف ده للسماع';
+      pick.title = t('pick_title');
       pick.appendChild(el('span', 'dot'));
       var text = el('span', 'row-text');
-      text.appendChild(el('span', 'row-name', it.name));
+      text.appendChild(el('span', 'row-name', nameOf(it)));
       text.appendChild(el('span', 'row-meta', metaOf(it)));
       pick.appendChild(text);
       pick.addEventListener('click', function () { select(it.id); });
@@ -2444,18 +2631,18 @@ if (typeof module !== 'undefined') module.exports = Analysis;
       it.statusEl = el('span', 'row-status ' + st.cls, st.text);
       row.appendChild(it.statusEl);
       if (it.result) {
-        var a = el('a', 'btn ghost small', 'حفظ');
+        var a = el('a', 'btn ghost small', t('save'));
         a.href = it.result.url; a.download = it.result.name;
         row.appendChild(a);
         if (IS_IOS && navigator.share) {
-          var sh = el('button', 'btn ghost small', 'مشاركة'); sh.type = 'button';
+          var sh = el('button', 'btn ghost small', t('share')); sh.type = 'button';
           sh.addEventListener('click', function () { shareFile(it.result); });
           row.appendChild(sh);
         }
       }
       if (!it.sample) {
         var x = el('button', 'x', '×'); x.type = 'button'; x.disabled = S.busy;
-        x.setAttribute('aria-label', 'شيل ' + it.name);
+        x.setAttribute('aria-label', t('remove', nameOf(it)));
         x.addEventListener('click', function () { removeItem(it.id); });
         row.appendChild(x);
       }
@@ -2496,7 +2683,7 @@ if (typeof module !== 'undefined') module.exports = Analysis;
       if (token !== loadToken) { paintStatus(it); return; }
       playerLoad(pcm); renderList(); paintControls();
     }, function () {
-      it.status = 'error'; it.error = 'المتصفح مش قادر يقرا الملف ده';
+      it.status = 'error'; it.error = 'err_read';
       renderList(); paintAnalysis();
     });
     pumpAnalysis();
@@ -2512,10 +2699,10 @@ if (typeof module !== 'undefined') module.exports = Analysis;
     m.src = url;
   }
   function addSample() {
-    S.items.push({ id: nextId++, name: 'جملة على مقام الحجاز', sample: true, pcm: makeSample(), duration: 0, status: 'ready' });
+    S.items.push({ id: nextId++, name: '', sample: true, pcm: makeSample(), duration: 0, status: 'ready' });
     S.items[S.items.length - 1].duration = S.items[S.items.length - 1].pcm.duration;
   }
-  function addFiles(fileList) {
+  function addFiles(fileList, focusNew) {
     if (S.busy) return;
     var files = Array.prototype.slice.call(fileList || []), skipped = 0, firstNew = null;
     files.forEach(function (f) {
@@ -2528,27 +2715,73 @@ if (typeof module !== 'undefined') module.exports = Analysis;
     if (firstNew) {
       S.items = S.items.filter(function (x) { return !x.sample; });
       var cur = current();
-      if (!cur) select(firstNew.id); else renderList();
+      if (!cur || focusNew) select(firstNew.id); else renderList();
       pumpAnalysis();
     }
-    say(skipped ? 'اتساب ' + filesWord(skipped) + ' عشان مش صوت ولا فيديو.' : '');
+    say(skipped ? function () { return t('skipped', filesWord(skipped)); } : null);
+  }
+
+  /* ---------- Paste: a copied audio or video file, or a song link ----------
+     The Paste button asks the browser for the clipboard directly. Browsers hand files over
+     more readily to a real paste gesture, so when that fails a small box appears to paste into. */
+  var EXT_OF = {
+    'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/wav': 'wav',
+    'audio/x-wav': 'wav', 'audio/ogg': 'ogg', 'audio/opus': 'opus', 'audio/webm': 'webm', 'audio/flac': 'flac',
+    'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm'
+  };
+  var IS_TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function paintPasteHint() { $('paste-hint').textContent = t(IS_TOUCH ? 'paste_hint_touch' : 'paste_hint_keys'); }
+  function showPasteBox() {
+    paintPasteHint();
+    $('paste-hint').hidden = false; $('paste-box').hidden = false;
+    try { $('paste-box').focus(); } catch (e) {}
+  }
+  function hidePasteBox() { $('paste-hint').hidden = true; $('paste-box').hidden = true; }
+  function takePasted(files, text) {
+    files = Array.prototype.slice.call(files || []);
+    if (files.length) { hidePasteBox(); addFiles(files, true); return true; }
+    text = String(text || '').trim();
+    if (text && !/\s/.test(text) && /^(https?:\/\/)?[\w-]+(\.[\w-]+)+\/\S*$/i.test(text)) {
+      hidePasteBox();
+      if (link.on && link.tool && !link.job) { $('link-url').value = text; linkStart(); }
+      else say(function () { return t('paste_link'); });
+      return true;
+    }
+    return false;
+  }
+  function pasteClick() {
+    if (S.busy) return;
+    if (!(navigator.clipboard && navigator.clipboard.read)) return showPasteBox();
+    navigator.clipboard.read().then(function (items) {
+      var jobs = [], text = null;
+      items.forEach(function (item) {
+        var media = item.types.filter(function (type) { return /^(audio|video)\//.test(type); })[0];
+        if (media) {
+          jobs.push(item.getType(media).then(function (blob) {
+            return new File([blob], 'pasted.' + (EXT_OF[media] || 'audio'), { type: media });
+          }));
+        } else if (text === null && item.types.indexOf('text/plain') >= 0) {
+          text = item.getType('text/plain').then(function (blob) { return blob.text(); });
+        }
+      });
+      return Promise.all([Promise.all(jobs), text]);
+    }).then(function (found) {
+      if (!takePasted(found[0], found[1])) showPasteBox();
+    }, function () { showPasteBox(); });
+  }
+  function onPaste(e) {
+    var data = e.clipboardData;
+    if (!data || S.busy) return;
+    if (data.files && data.files.length) { e.preventDefault(); takePasted(data.files); return; }
+    var typing = e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.id !== 'paste-box';
+    if (typing) return;
+    e.preventDefault();
+    if (!takePasted(null, data.getData('text/plain'))) say(function () { return t('paste_none'); });
   }
 
   /* ---------- Song by link: works when the page is opened through its local helper ---------- */
-  var LINK_ERRORS = {
-    badurl: 'ده مش لينك كامل. الصق اللينك زي ما هو من المتصفح.',
-    unsupported: 'الموقع ده مش مدعوم، أو اللينك مش لينك أغنية.',
-    private: 'الأغنية دي خاصة أو محتاجة تسجيل دخول.',
-    unavailable: 'الأغنية مش موجودة أو اتشالت من الموقع.',
-    filtered: 'اللينك ده بث مباشر أو أطول من 40 دقيقة.',
-    toolarge: 'الملف ده كبير قوي.',
-    network: 'مفيش اتصال بالإنترنت، أو الموقع مش بيرد.',
-    notool: 'أداة التنزيل (yt-dlp) مش موجودة على الجهاز.',
-    busy: 'فيه أغنية بتنزل دلوقتي. استنى لما تخلص.',
-    helper: 'المشغّل اتقفل. شغّل Start Pitch-Speed.bat تاني.',
-    failed: 'التنزيل ما كملش. حدّث أداة التنزيل وجرّب تاني.'
-  };
-  var LINK_HINT = 'خانة اللينك بتشتغل على الكمبيوتر بس، لما تفتح البرنامج من ملف Start Pitch-Speed.bat.';
+  var LINK_CODES = ['badurl', 'unsupported', 'private', 'unavailable', 'filtered', 'toolarge', 'network', 'notool', 'busy', 'helper', 'failed'];
+  function linkHint() { return t('link_hint'); }
   var link = { on: false, tool: false, job: null, timer: 0, updating: false, offerUpdate: false };
 
   function api(path, body) {
@@ -2557,8 +2790,10 @@ if (typeof module !== 'undefined') module.exports = Analysis;
       return r.json().then(function (j) { if (!r.ok) throw j; return j; });
     });
   }
-  function linkSay(text, isError, detail) {
-    $('link-msg').textContent = text || '';
+  var lastLink = null;
+  function linkSay(fn, isError, detail) {
+    lastLink = fn || null;
+    $('link-msg').textContent = fn ? fn() : '';
     $('link-msg').classList.toggle('is-error', !!isError);
     $('link-detail').textContent = detail || '';
     $('link-detail').hidden = !detail;
@@ -2572,7 +2807,7 @@ if (typeof module !== 'undefined') module.exports = Analysis;
     $('link-bar-wrap').hidden = !active;
     $('link-update').hidden = !link.on || active || !(link.offerUpdate || !link.tool);
     $('link-update').disabled = link.updating;
-    $('link-update').textContent = link.updating ? 'لحظة…' : link.tool ? 'حدّث أداة التنزيل' : 'نزّل أداة التنزيل';
+    $('link-update').textContent = t(link.updating ? 'lk_wait' : link.tool ? 'lk_update' : 'lk_install');
   }
   function cleanName(title) {
     var t = String(title || '').replace(/[\\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').replace(/^[ .]+|[ .]+$/g, '');
@@ -2587,15 +2822,15 @@ if (typeof module !== 'undefined') module.exports = Analysis;
   function linkFail(job, code, detail) {
     if (link.job !== job) return;
     clearTimeout(link.timer); link.job = null;
-    var generic = !LINK_ERRORS[code] || code === 'failed';
+    var known = LINK_CODES.indexOf(code) >= 0, generic = !known || code === 'failed';
     link.offerUpdate = generic;
     if (code === 'notool') link.tool = false;
-    linkSay(LINK_ERRORS[code] || LINK_ERRORS.failed, true, generic ? detail : '');
+    linkSay(function () { return t('le_' + (known ? code : 'failed')); }, true, generic ? detail : '');
     paintLink();
   }
   function linkTake(job, s) {
     $('link-bar').style.width = '100%';
-    linkSay('بيفتح الأغنية…');
+    linkSay(function () { return t('lk_opening'); });
     fetch('/api/file?id=' + job.id, { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('gone');
       return r.blob();
@@ -2604,7 +2839,7 @@ if (typeof module !== 'undefined') module.exports = Analysis;
       var file = new File([blob], cleanName(s.title) + '.' + (s.ext || 'm4a'), { type: blob.type || 'audio/mp4' });
       link.job = null; link.offerUpdate = false;
       $('link-url').value = '';
-      linkSay('اتضافت: ⁨' + s.title + '⁩');
+      linkSay(function () { return t('lk_added', iso(s.title)); });
       paintLink();
       addWhenFree(file);
     }, function () { linkFail(job, 'helper'); });
@@ -2616,7 +2851,7 @@ if (typeof module !== 'undefined') module.exports = Analysis;
       if (s.state === 'done') return linkTake(job, s);
       if (s.state === 'error') return linkFail(job, s.error, s.detail);
       $('link-bar').style.width = (s.percent || 0) + '%';
-      linkSay(s.percent ? 'بينزّل ⁦' + Math.round(s.percent) + '%⁩' : 'بيجيب بيانات الأغنية…');
+      linkSay(s.percent ? function () { return t('lk_down', ltr(Math.round(s.percent) + '%')); } : function () { return t('lk_info'); });
       link.timer = setTimeout(function () { linkPoll(job); }, 400);
     }, function (err) { linkFail(job, err && err.error === 'nojob' ? 'failed' : 'helper'); });
   }
@@ -2625,11 +2860,11 @@ if (typeof module !== 'undefined') module.exports = Analysis;
     if (link.job || !link.on || !link.tool) return;
     var url = $('link-url').value.trim();
     if (!/^https?:\/\//i.test(url) && /^[\w-]+(\.[\w-]+)+(\/|$)/.test(url)) url = 'https://' + url;
-    if (!/^https?:\/\/[^\s.]+\.\S+$/i.test(url)) { linkSay(LINK_ERRORS.badurl, true); return; }
+    if (!/^https?:\/\/[^\s.]+\.\S+$/i.test(url)) { linkSay(function () { return t('le_badurl'); }, true); return; }
     var job = { id: null, stopped: false };
     link.job = job; link.offerUpdate = false;
     $('link-bar').style.width = '0';
-    linkSay('بيجيب بيانات الأغنية…');
+    linkSay(function () { return t('lk_info'); });
     paintLink();
     api('/api/fetch', { url: url }).then(function (r) {
       job.id = r.id;
@@ -2642,36 +2877,36 @@ if (typeof module !== 'undefined') module.exports = Analysis;
     if (!job) return;
     job.stopped = true; clearTimeout(link.timer); link.job = null;
     if (job.id) api('/api/cancel', { id: job.id }).catch(function () {});
-    linkSay('اتلغى.');
+    linkSay(function () { return t('lk_cancelled'); });
     paintLink();
   }
   function linkUpdate() {
     if (link.updating) return;
     var had = link.tool;
     link.updating = true;
-    linkSay(had ? 'بيحدّث أداة التنزيل…' : 'بينزّل أداة التنزيل…');
+    linkSay(function () { return t(had ? 'lk_updating' : 'lk_installing'); });
     paintLink();
     api('/api/update', {}).then(function (r) {
       link.updating = false; link.tool = !!r.ready; link.offerUpdate = false;
-      if (!r.ready) linkSay('ما قدرتش أنزّل أداة التنزيل. اتأكد من الإنترنت وجرّب تاني.', true);
-      else linkSay('أداة التنزيل جاهزة، نسخة ⁦' + r.version + '⁩. جرّب اللينك' + (had ? ' تاني.' : '.'));
+      if (!r.ready) linkSay(function () { return t('lk_install_fail'); }, true);
+      else linkSay(function () { return t(had ? 'lk_ready_again' : 'lk_ready', ltr(r.version)); });
       paintLink();
     }, function () {
       link.updating = false;
-      linkSay('التحديث ما نفعش. اتأكد من الإنترنت وجرّب تاني.', true);
+      linkSay(function () { return t('lk_update_fail'); }, true);
       paintLink();
     });
   }
   function linkInit() {
     var local = /^https?:$/.test(location.protocol) && /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
-    if (!local) { linkSay(LINK_HINT); paintLink(); return; }
-    linkSay('بيجهّز أداة التنزيل…');
+    if (!local) { linkSay(linkHint); paintLink(); return; }
+    linkSay(function () { return t('lk_prepare'); });
     paintLink();
     api('/api/ping').then(function (p) {
       link.on = p.app === 'pitch-speed'; link.tool = !!p.ready;
-      linkSay(!link.on ? LINK_HINT : link.tool ? '' : LINK_ERRORS.notool, link.on && !link.tool);
+      linkSay(!link.on ? linkHint : link.tool ? null : function () { return t('le_notool'); }, link.on && !link.tool);
       paintLink();
-    }, function () { linkSay(LINK_HINT); paintLink(); });
+    }, function () { linkSay(linkHint); paintLink(); });
   }
 
   /* ---------- Convert ---------- */
@@ -2721,7 +2956,7 @@ if (typeof module !== 'undefined') module.exports = Analysis;
     try { file = new File([result.blob], result.name, { type: 'audio/mpeg' }); } catch (e) { return saveFile(result); }
     if (navigator.canShare && !navigator.canShare({ files: [file] })) return saveFile(result);
     navigator.share({ files: [file] }).catch(function (err) {
-      if (!err || err.name !== 'AbortError') say('المشاركة ما اشتغلتش. جرّب زرار «حفظ».');
+      if (!err || err.name !== 'AbortError') say(function () { return t('share_fail'); });
     });
   }
   function saveFile(result) {
@@ -2732,30 +2967,30 @@ if (typeof module !== 'undefined') module.exports = Analysis;
   function convertAll() {
     if (S.busy || !S.items.length) return;
     playerPause();
-    var sig = settingsSig(), label = settingsLabel();
+    var sig = settingsSig(), useSemis = S.semis, useSpeed = S.speed;
     var queue = S.items.filter(function (it) { return !(it.result && it.result.sig === sig) && it.status !== 'error'; });
     if (!queue.length) {
       var ready = S.items.filter(function (it) { return it.result; });
       ready.forEach(function (it, i) { setTimeout(function () { saveFile(it.result); }, i * 400); });
-      say(ready.length ? 'الملفات محوّلة بالإعدادات دي، واتحفظت تاني.' : 'مفيش ملفات تتحوّل.');
+      say(function () { return t(ready.length ? 'already' : 'nothing'); });
       return;
     }
     S.busy = true; S.cancelled = false; lock(true);
     queue.forEach(function (it) { dropResult(it); it.status = 'queued'; it.progress = 0; });
-    renderList(); paintControls(); say('');
+    renderList(); paintControls(); say(null);
     var done = 0, failed = 0, started = Date.now();
     function paintBar(p) {
       $('bar').style.width = (100 * (done + failed + p) / queue.length) + '%';
-      $('progress-text').textContent = 'ملف \u2066' + Math.min(queue.length, done + failed + 1) + '\u2069 من \u2066' + queue.length + '\u2069';
+      $('progress-text').textContent = t('progress', ltr(Math.min(queue.length, done + failed + 1)), ltr(queue.length));
     }
     function finish() {
       S.busy = false; S.cancel = null; lock(false);
       queue.forEach(function (it) { if (it.status === 'queued' || it.status === 'working' || it.status === 'reading') it.status = 'ready'; });
       renderList(); paintControls();
       var secs = Math.max(1, Math.round((Date.now() - started) / 1000));
-      if (S.cancelled) say('اتلغى. اللي خلص قبل الإلغاء محفوظ.');
-      else if (failed && !done) say('ولا ملف اتحوّل. جرّب تحوّل الفيديو لـ MP4 الأول أو استخدم Chrome.');
-      else say('اتحفظ ' + (done > 1 ? filesWord(done) : 'الملف') + ' في \u2066' + secs + '\u2069 ثانية' + (failed ? '، و' + filesWord(failed) + ' ما اتحوّلش.' : '.'));
+      if (S.cancelled) say(function () { return t('cancelled'); });
+      else if (failed && !done) say(function () { return t('none_done'); });
+      else say(function () { return t('saved', done > 1 ? filesWord(done) : t('the_file'), ltr(secs)) + (failed ? t('saved_failed', filesWord(failed)) : ''); });
       pumpAnalysis();
     }
     function next(i) {
@@ -2769,14 +3004,14 @@ if (typeof module !== 'undefined') module.exports = Analysis;
         return runJob(pcm, function (p) { it.progress = p; paintStatus(it); paintBar(p); });
       }).then(function (mp3) {
         var blob = new Blob([mp3], { type: 'audio/mpeg' });
-        it.result = { blob: blob, url: URL.createObjectURL(blob), name: outputName(it.sample ? 'sample' : it.name), sig: sig, label: label + ' · \u2066' + fmtSize(blob.size) + '\u2069' };
+        it.result = { blob: blob, url: URL.createObjectURL(blob), name: outputName(it.sample ? 'sample' : it.name), sig: sig, semis: useSemis, speed: useSpeed, size: blob.size };
         it.status = 'ready'; done++;
         saveFile(it.result);
         renderList(); next(i + 1);
       }, function (err) {
         if (S.cancelled || (err && err.message === 'cancelled')) { S.cancelled = true; return finish(); }
         it.status = 'error'; failed++;
-        it.error = stage === 'read' ? 'المتصفح مش قادر يقرا الملف ده' : 'حصلت مشكلة في التحويل';
+        it.error = stage === 'read' ? 'err_read' : 'err_convert';
         renderList(); next(i + 1);
       });
     }
@@ -2839,6 +3074,12 @@ if (typeof module !== 'undefined') module.exports = Analysis;
   $('cancel').addEventListener('click', function () { S.cancelled = true; if (S.cancel) S.cancel(); });
 
   try { if (window.self !== window.top) $('embed-note').hidden = false; } catch (e) { $('embed-note').hidden = false; }
+
+  $('paste-btn').addEventListener('click', pasteClick);
+  $('paste-box').addEventListener('input', function () { this.value = ''; });
+  document.addEventListener('paste', onPaste);
+  $('lang-btn').addEventListener('click', function () { setLang(LANG === 'ar' ? 'en' : 'ar'); });
+  applyLang();
 
   addSample();
   select(S.items[0].id);
